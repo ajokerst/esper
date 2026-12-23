@@ -1,0 +1,10 @@
+torch==2.14.1
+torchvision==0.29.1
+spandrel==0.4.2
+opencv-python-headless==4.14.0.94
+fastapi==0.143.3
+uvicorn==0.54.0
+python-multipart==0.0.32
+pillow==13.0.0
+numpy==2.5.4
+faster-whisper==1.2.1

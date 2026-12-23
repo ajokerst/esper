@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04080b">
+<title>Esper</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2304080b'/%3E%3Cpath d='M6 16h20M16 6v20' stroke='%237fd6ff' stroke-width='2'/%3E%3Crect x='10' y='10' width='12' height='12' fill='none' stroke='%23ffb347' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="esper.css">
+</head>
+<body>
+<div class="app">
+  <section class="bezel" aria-label="Esper screen">
+    <div class="screen" id="screen" tabindex="0" aria-label="Photo view. Click to center, double-click to enhance, scroll to zoom, drag to pan.">
+      <canvas id="view"></canvas>
+      <div class="tint" id="tint"></div>
+      <canvas id="grid" aria-hidden="true"></canvas>
+      <div class="scan" id="scan" aria-hidden="true"></div>
+      <div class="crt" aria-hidden="true"></div>
+      <div class="screen-label" id="photoName">NO PHOTO LOADED</div>
+      <div class="banner" id="banner" role="status" aria-live="polite"></div>
+      <div class="empty" id="empty">
+        <p>DROP A PHOTO ON THE SCREEN</p>
+        <p class="dim">or press <b>LOAD</b> below</p>
+      </div>
+      <div class="drop" id="drop" aria-hidden="true">RELEASE TO LOAD</div>
+    </div>
+    <div class="readout" aria-live="off">
+      <span class="ro"><i>ZM</i><b id="roZoom">001.0</b></span>
+      <span class="ro"><i>X</i><b id="roX">0500.0</b></span>
+      <span class="ro"><i>Y</i><b id="roY">0000.0</b></span>
+      <span class="ro wide"><i>STATUS</i><b id="roStatus" class="amber">STANDBY</b></span>
+    </div>
+  </section>
+
+  <aside class="console">
+    <div class="talk-row">
+      <button class="talk" id="talk" aria-label="Hold to talk">
+        <span class="talk-ring" id="talkRing"></span>
+        <span class="talk-label">TALK</span>
+        <span class="talk-hint">hold<span class="key"> · or SPACE</span></span>
+      </button>
+      <div class="talk-side">
+        <button class="toggle" id="listen" aria-pressed="false">
+          <span class="led"></span>HANDS-FREE
+        </button>
+        <div class="meter" aria-hidden="true"><div id="meterBar"></div></div>
+        <div class="heard" id="heard">Say “Enhance 224 to 176.”</div>
+      </div>
+    </div>
+
+    <form class="cmd" id="cmdForm" autocomplete="off">
+      <span class="prompt">&gt;</span>
+      <input id="cmd" type="text" placeholder="type a command" aria-label="Command" spellcheck="false">
+      <button type="submit" class="go">RUN</button>
+    </form>
+
+    <div class="pad" role="group" aria-label="Controls">
+      <button data-cmd="enhance" title="Enhance (+)">ENHANCE</button>
+      <button data-cmd="track up" class="arrow" title="Track up (↑)" aria-label="Track up">▲</button>
+      <button data-cmd="pull back" title="Pull back (−)">PULL BACK</button>
+      <button data-cmd="track left" class="arrow" title="Track left (←)" aria-label="Track left">◀</button>
+      <button data-cmd="stop" class="stop" title="Stop (Esc)">STOP</button>
+      <button data-cmd="track right" class="arrow" title="Track right (→)" aria-label="Track right">▶</button>
+      <button data-cmd="go back" title="Go back (B)">GO BACK</button>
+      <button data-cmd="track down" class="arrow" title="Track down (↓)" aria-label="Track down">▼</button>
+      <button data-cmd="full frame" title="Full frame (F)">FULL FRAME</button>
+    </div>
+
+    <button class="hardcopy" data-cmd="hard copy" title="Hard copy (P)">GIVE ME A HARD COPY</button>
+    <div class="tray" id="tray" aria-live="polite"></div>
+
+    <section class="enh" aria-label="Enhancer settings">
+      <div class="enh-head">
+        <span>ENHANCER</span>
+        <button class="cmp" id="compare" aria-pressed="false" title="Hold to see the original (or hold C)">HOLD: BEFORE</button>
+      </div>
+      <label class="field"><span>MODEL</span><select id="model" aria-label="Upscaling model"></select></label>
+      <p class="hint" id="modelDesc"></p>
+      <label class="field slider" id="strengthRow" hidden>
+        <span>STRENGTH</span>
+        <input type="range" id="strength" min="0" max="1" step="0.05" aria-label="Model strength">
+        <output id="strengthOut">0.50</output>
+      </label>
+      <button class="toggle" id="swDouble" aria-pressed="false"><span class="led"></span>2ND PASS</button>
+      <button class="findface" id="findFace" title="Find a face on screen and go to it (say “find face”)">FIND FACE IN VIEW</button>
+      <div class="mirrorbox">
+        <button class="mirrorgo" id="mirrorGo" title="Put the crosshair on a round mirror, then press (or say “look through the mirror”)">LOOK THROUGH MIRROR</button>
+        <label class="field slider">
+          <span>VIEW ANGLE</span>
+          <input type="range" id="mirrorFov" min="30" max="150" step="5" value="70" aria-label="Mirror view angle">
+          <output id="mirrorFovOut">70°</output>
+        </label>
+        <button class="toggle" id="swFlip" aria-pressed="false" title="Mirrors are reversed left to right; this shows the room the right way round"><span class="led"></span>TRUE ORIENTATION</button>
+        <p class="hint" id="mirrorHint">Put the crosshair on a round mirror. Esper finds its edge, AI-enhances it, then traces the reflection flat into a new photo.</p>
+      </div>
+      <p class="hint warn" id="doubleHint" hidden>2nd pass invents detail. Treat deep zooms as guesses, not evidence.</p>
+      <div class="export">
+        <select id="exScale" aria-label="Whole-photo scale"></select>
+        <select id="exFormat" aria-label="File format"><option value="png">PNG</option><option value="jpeg">JPEG</option></select>
+        <p class="hint estimate" id="exEst" aria-live="polite"></p>
+        <button id="exGo" class="exgo">SAVE WHOLE PHOTO</button>
+      </div>
+      <div class="exprog" id="exProg" hidden>
+        <div class="bar"><div id="exBar"></div></div>
+        <span id="exText"></span>
+      </div>
+    </section>
+
+    <div class="log" id="log" aria-label="Command log" role="log"></div>
+
+    <div class="photos">
+      <div class="photos-head">
+        <span>FILE</span>
+        <label class="load">LOAD<input type="file" id="file" accept="image/*" hidden></label>
+      </div>
+      <div class="strip" id="strip"></div>
+    </div>
+
+    <div class="switches">
+      <button class="toggle" id="swAi" aria-pressed="true"><span class="led"></span>AI ENHANCE</button>
+      <button class="toggle" id="swTint" aria-pressed="true"><span class="led"></span>TINT</button>
+      <button class="toggle" id="swGrid" aria-pressed="true"><span class="led"></span>GRID</button>
+      <button class="toggle" id="swSound" aria-pressed="true"><span class="led"></span>SOUND</button>
+    </div>
+    <div class="sys" id="sys">CONNECTING…</div>
+  </aside>
+</div>
+<script src="esper.js"></script>
+</body>
+</html>

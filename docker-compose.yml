@@ -1,0 +1,49 @@
+name: esper
+
+services:
+  esper:
+    build: .
+    image: esper:latest
+    container_name: esper
+    restart: unless-stopped
+    # Only this computer can reach the port. Other devices come in through the
+    # optional Cloudflare Tunnel below. Esper has no sign-in of its own.
+    ports:
+      - "127.0.0.1:${ESPER_PORT:-8090}:8000"
+    environment:
+      - ESPER_DEVICE=${ESPER_DEVICE:-auto}
+      - ESPER_CACHE_GB=${ESPER_CACHE_GB:-20}
+      - ESPER_EXPORT_MAX_MP=${ESPER_EXPORT_MAX_MP:-400}
+      - ESPER_MAX_UPLOAD_MB=${ESPER_MAX_UPLOAD_MB:-60}
+      - ESPER_UPLOAD_MAX_MP=${ESPER_UPLOAD_MAX_MP:-300}
+      - WHISPER_MODEL=${WHISPER_MODEL:-base.en}
+      - WHISPER_DEVICE=${WHISPER_DEVICE:-cpu}
+    volumes:
+      - esper-data:/data
+      - whisper-cache:/models/whisper
+      # Drop extra upscaling models (.pth / .safetensors) in this folder and
+      # they appear in the model list after a page reload.
+      - ./custom-models:/models/custom
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  # Optional. Starts only with:  docker compose --profile tunnel up -d
+  cloudflared:
+    profiles: [tunnel]
+    image: cloudflare/cloudflared:latest
+    container_name: esper-cloudflared
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on:
+      - esper
+
+volumes:
+  esper-data:
+  whisper-cache:
