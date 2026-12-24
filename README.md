@@ -6,6 +6,10 @@ Esper is a voice-driven photo enhancer that runs in your browser: load a photo, 
 
 Upscaling uses Real-ESRGAN, and speech is recognised locally with Whisper. Photos stay on your computer unless you choose to open Esper through a tunnel.
 
+![A cat photo enlarged six times, in the blue tint of the Esper screen](docs/screenshots/app.png)
+
+*Photo: Chelsea the cat by Stefan van der Walt, CC0.*
+
 ## Requirements
 
 - An NVIDIA GPU, RTX 20-series or newer (GTX 16-series also works). It was tuned on an RTX 3060 8 GB with 32 GB of RAM. See "Running without a GPU" below.

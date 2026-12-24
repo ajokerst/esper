@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.1 - 2026-12-24
 
 - "Enhance thirty and forty" is now heard as two coordinates instead of one number.
 - Coordinates written with a thousands comma ("enhance 500 to 1,200") are read correctly.
