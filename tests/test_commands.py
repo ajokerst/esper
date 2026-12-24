@@ -90,3 +90,21 @@ def test_find_face(text):
                                   "mirror view", "Unwarp."])
 def test_mirror(text):
     assert one(text) == {"action": "mirror"}
+
+
+@pytest.mark.parametrize("text,x,y", [
+    ("enhance thirty and forty", 30, 40),
+    ("enhance two twenty four and one seventy six", 224, 176),
+    ("enhance two hundred and twenty and fifty", 220, 50),
+    ("enhance 500 to 1,200", 500, 1200),
+    ("enhance 1,000 to 500", 1000, 500),
+    ("enhance 1,000, 1,200", 1000, 1200),
+    ("enhance 224,176", 224, 176),
+])
+def test_coordinates_with_and_or_thousands_comma(text, x, y):
+    assert one(text) == {"action": "enhance", "x": x, "y": y}
+
+
+@pytest.mark.parametrize("text", ["Wait a minute, go back.", "Wait a minute. Go back.", "wait a second go back", "wait a minute"])
+def test_wait_a_minute_goes_back_once(text):
+    assert parse(text) == [{"action": "back"}]

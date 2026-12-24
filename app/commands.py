@@ -61,8 +61,8 @@ def _normalise(text: str) -> str:
     t = t.replace("’", "'")
     # "45-right" / "forty-five" / "224-176" -> separate tokens.
     t = re.sub(r"(?<=[a-z])-(?=[a-z])", " ", t)
+    t = re.sub(r"(?<![\d,.])([1-9]),(?=\d{3}(?!\d))", r"\1", t)  # 1,000 -> 1000
     t = re.sub(r"(?<=\d)\s*[-/x×,:]\s*(?=\d)", " to ", t)
-    t = re.sub(r"(?<=\d),(?=\d{3}\b)", "", t)  # 1,000 -> 1000
     for wrong, right in sorted(WORD_FIXES.items(), key=lambda kv: -len(kv[0])):
         t = re.sub(rf"\b{re.escape(wrong)}\b", right, t)
     t = re.sub(r"[^a-z0-9.\s]", " ", t)
@@ -139,8 +139,8 @@ def _tokens(text: str) -> list[Any]:
             out.append(float(w))
         elif w in NUMBER_WORDS and w != "o":
             run.append(w)
-        elif w == "and" and run:
-            # "two hundred and twenty" keeps going; otherwise it is a joiner.
+        elif w == "and" and run and run[-1] in SCALES:
+            # "two hundred and twenty" keeps going; "thirty and forty" is two numbers.
             run.append(w)
         else:
             flush()
@@ -247,7 +247,9 @@ def parse(text: str) -> list[dict[str, Any]]:
     so the screen can say it didn't understand.
     """
     actions: list[dict[str, Any]] = []
-    for clause in _split_clauses(text or ""):
+    # "Wait a minute, go back" is one step back, not two.
+    text = re.sub(r"\bwait a (?:minute|second|sec)\b[\s,.!]*(?=go back\b)", "", text or "", flags=re.I)
+    for clause in _split_clauses(text):
         # A clause may still hold two commands joined by a comma,
         # e.g. "track 45 right, stop".
         pieces = [p for p in re.split(r",(?!\s*\d)", clause) if p.strip()]

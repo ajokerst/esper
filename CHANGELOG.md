@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- "Enhance thirty and forty" is now heard as two coordinates instead of one number.
+- Coordinates written with a thousands comma ("enhance 500 to 1,200") are read correctly.
+- "Wait a minute, go back" goes back one view instead of two.
+
 ## 1.0.0 - 2026-12-23 - First public version
 
 Fixes:
